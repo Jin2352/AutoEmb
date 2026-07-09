@@ -1,0 +1,38 @@
+services:
+  mini-pc-api:
+    build:
+      context: .
+      dockerfile: services/mini-pc/Dockerfile
+    environment:
+      AUTOEMB_PROFILE: mini-pc-linux
+      AUTOEMB_DATA_DIR: /data/autoemb
+      AUTOEMB_NODE_CONFIG: /app/config/nodes.json
+      AUTOEMB_CENTER_NODE_ID: mini-pc
+      AUTOEMB_MODEL_PROVIDER: deepseek
+      AUTOEMB_MODEL_NAME: ds-v4-pro
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+    ports:
+      - "8000:8000"
+      - "50051:50051"
+    volumes:
+      - autoemb-data:/data/autoemb
+      - ./config:/app/config:ro
+
+  web:
+    image: node:22-bookworm
+    working_dir: /app
+    command: sh -lc "npm ci && npm run build && npm run start"
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://mini-pc-api:8000
+      NEXT_PUBLIC_WS_URL: ws://mini-pc-api:8000/ws
+      NEXT_PUBLIC_AUTOEMB_USERNAME: admin
+      NEXT_PUBLIC_AUTOEMB_PASSWORD: autoemb-admin
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+    depends_on:
+      - mini-pc-api
+
+volumes:
+  autoemb-data:
