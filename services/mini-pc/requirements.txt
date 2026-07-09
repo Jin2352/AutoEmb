@@ -1,0 +1,4 @@
+fastapi==0.115.14
+uvicorn[standard]==0.35.0
+grpcio==1.64.3
+grpcio-tools==1.64.3

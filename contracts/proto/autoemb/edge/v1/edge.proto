@@ -1,0 +1,233 @@
+syntax = "proto3";
+
+package autoemb.edge.v1;
+
+service EdgeRegistrationService {
+  rpc RegisterEdge(RegisterEdgeRequest) returns (RegisterEdgeResponse);
+}
+
+service EdgeStreamService {
+  rpc Connect(stream EdgeMessage) returns (stream CenterMessage);
+}
+
+message EnvelopeMeta {
+  string message_id = 1;
+  string correlation_id = 2;
+  string session_id = 3;
+  string edge_node_id = 4;
+  int64 created_unix_ms = 5;
+}
+
+enum TaskStatus {
+  TASK_STATUS_UNSPECIFIED = 0;
+  TASK_STATUS_QUEUED = 1;
+  TASK_STATUS_RUNNING = 2;
+  TASK_STATUS_SUCCEEDED = 3;
+  TASK_STATUS_FAILED = 4;
+  TASK_STATUS_CANCELLED = 5;
+  TASK_STATUS_APPROVAL_REQUIRED = 6;
+}
+
+message RegisterEdgeRequest {
+  string edge_node_id = 1;
+  string name = 2;
+  string hostname = 3;
+  string ip = 4;
+  string agent_version = 5;
+  string os_version = 6;
+  repeated string capabilities = 7;
+  repeated TargetDevice targets = 8;
+}
+
+message RegisterEdgeResponse {
+  bool accepted = 1;
+  string center_node_id = 2;
+  int64 server_time_unix_ms = 3;
+  string message = 4;
+}
+
+message TargetDevice {
+  string target_device_id = 1;
+  string mcu = 2;
+  string probe = 3;
+  string interface = 4;
+  int32 gdb_port = 5;
+  string target_voltage = 6;
+}
+
+message CenterMessage {
+  EnvelopeMeta meta = 1;
+  oneof body {
+    NodeTask node_task = 10;
+    ToolCommand tool_command = 11;
+    FixPlan fix_plan = 12;
+    VerificationTask verification_task = 13;
+    ApprovalResult approval_result = 14;
+    CancelTask cancel_task = 15;
+    Ping ping = 16;
+  }
+}
+
+message EdgeMessage {
+  EnvelopeMeta meta = 1;
+  oneof body {
+    HealthReport health_report = 10;
+    TaskStatusUpdate task_status = 11;
+    ToolResult tool_result = 12;
+    EvidenceReport evidence_report = 13;
+    FixResult fix_result = 14;
+    VerificationResult verification_result = 15;
+    AuditEvent audit_event = 16;
+    Pong pong = 17;
+  }
+}
+
+message NodeTask {
+  string task_id = 1;
+  string session_id = 2;
+  string edge_node_id = 3;
+  string target_device_id = 4;
+  string role = 5;
+  string task_type = 6;
+  repeated ChecklistItem checklist = 7;
+  repeated string required_tools = 8;
+}
+
+message ChecklistItem {
+  string item_id = 1;
+  string title = 2;
+  string expected_output = 3;
+}
+
+message ToolCommand {
+  string tool_call_id = 1;
+  string task_id = 2;
+  string tool_name = 3;
+  string args_json = 4;
+  bool requires_approval = 5;
+}
+
+message ToolResult {
+  string tool_call_id = 1;
+  string task_id = 2;
+  bool success = 3;
+  string output = 4;
+  string error = 5;
+  string result_json = 6;
+  repeated Artifact artifacts = 7;
+}
+
+message Artifact {
+  string artifact_id = 1;
+  string kind = 2;
+  string path = 3;
+  int64 size_bytes = 4;
+  string sha256 = 5;
+}
+
+message EvidenceReport {
+  string report_id = 1;
+  string task_id = 2;
+  string session_id = 3;
+  string edge_node_id = 4;
+  string target_device_id = 5;
+  string summary = 6;
+  repeated EvidenceItem items = 7;
+  string conclusion_scope = 8;
+}
+
+message EvidenceItem {
+  string item_id = 1;
+  string kind = 2;
+  string title = 3;
+  string value = 4;
+  string raw_json = 5;
+  string source = 6;
+  double confidence = 7;
+}
+
+message FixPlan {
+  string fix_plan_id = 1;
+  string session_id = 2;
+  string target_edge_node_id = 3;
+  string target_device_id = 4;
+  string summary = 5;
+  repeated FilePatch patches = 6;
+  repeated string verification_steps = 7;
+  bool requires_approval = 8;
+}
+
+message FilePatch {
+  string path = 1;
+  string before = 2;
+  string after = 3;
+  string intent = 4;
+}
+
+message FixResult {
+  string fix_plan_id = 1;
+  string session_id = 2;
+  string edge_node_id = 3;
+  bool success = 4;
+  repeated string changed_files = 5;
+  string diff = 6;
+  string build_log = 7;
+  string flash_log = 8;
+  string error = 9;
+}
+
+message VerificationTask {
+  string verification_task_id = 1;
+  string session_id = 2;
+  repeated string edge_node_ids = 3;
+  repeated string steps = 4;
+}
+
+message VerificationResult {
+  string verification_task_id = 1;
+  string session_id = 2;
+  string edge_node_id = 3;
+  bool success = 4;
+  repeated EvidenceItem items = 5;
+  string summary = 6;
+}
+
+message ApprovalResult {
+  string approval_id = 1;
+  bool approved = 2;
+  string comment = 3;
+}
+
+message TaskStatusUpdate {
+  string task_id = 1;
+  TaskStatus status = 2;
+  string message = 3;
+}
+
+message HealthReport {
+  string edge_node_id = 1;
+  string status = 2;
+  repeated string available_tools = 3;
+  int64 reported_unix_ms = 4;
+}
+
+message AuditEvent {
+  string audit_id = 1;
+  string session_id = 2;
+  string action = 3;
+  string actor = 4;
+  string payload_json = 5;
+}
+
+message CancelTask {
+  string task_id = 1;
+  string reason = 2;
+}
+
+message Ping {
+  int64 sent_unix_ms = 1;
+}
+
+message Pong {
+  int64 sent_unix_ms = 1;
+}

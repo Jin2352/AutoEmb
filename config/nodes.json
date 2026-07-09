@@ -1,0 +1,34 @@
+{
+  "edge_nodes": [
+    {
+      "edge_node_id": "rv1126b-sender-a",
+      "name": "RV1126B Node A",
+      "role": "sender",
+      "hostname": "stm32a-button-can-tx",
+      "ip": "192.168.43.248",
+      "target_device_id": "stm32a_button_can_tx",
+      "mcu": "STM32F103C8",
+      "probe": "J-Link",
+      "interface": "SWD",
+      "gdb_port": 2331,
+      "target_voltage": "3.3V",
+      "sent_std_id": "0x123",
+      "filter_std_id": "0x123"
+    },
+    {
+      "edge_node_id": "rv1126b-receiver-b",
+      "name": "RV1126B Node B",
+      "role": "receiver",
+      "hostname": "stm32b-can-led-rx",
+      "ip": "192.168.43.249",
+      "target_device_id": "stm32b_can_led_rx",
+      "mcu": "STM32F103C8",
+      "probe": "J-Link",
+      "interface": "SWD",
+      "gdb_port": 2331,
+      "target_voltage": "3.3V",
+      "sent_std_id": "0x123",
+      "filter_std_id": "0x123"
+    }
+  ]
+}

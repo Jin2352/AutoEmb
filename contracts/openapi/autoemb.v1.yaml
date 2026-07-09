@@ -1,0 +1,1334 @@
+openapi: 3.1.0
+info:
+  title: AutoEmb Mini PC API
+  version: 0.1.0
+  description: Contract-first REST API for AutoEmb distributed debugging sessions.
+servers:
+  - url: http://localhost:8080
+security:
+  - bearerAuth: []
+paths:
+  /api/auth/login:
+    post:
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: JWT token and user profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/auth/me:
+    get:
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: Current authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUserResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/auth/logout:
+    post:
+      operationId: logout
+      responses:
+        '200':
+          description: Logout result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/health:
+    get:
+      operationId: health
+      security: []
+      responses:
+        '200':
+          description: Mini PC API health check.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/edge-nodes:
+    get:
+      operationId: listEdgeNodes
+      responses:
+        '200':
+          description: Online and known RV1126B nodes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EdgeNode'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/edge-nodes/{edge_node_id}:
+    get:
+      operationId: getEdgeNode
+      parameters:
+        - name: edge_node_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: One RV1126B node by id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EdgeNode'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/target-devices:
+    get:
+      operationId: listTargetDevices
+      parameters:
+        - name: edge_node_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Target devices attached to one edge node.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TargetDevice'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions:
+    post:
+      operationId: createDistributedSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDistributedSessionRequest'
+      responses:
+        '200':
+          description: Created distributed session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DistributedSession'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}:
+    get:
+      operationId: getDistributedSession
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Distributed session detail.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DistributedSession'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/start:
+    post:
+      operationId: startDistributedSession
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentStartRequest'
+      responses:
+        '200':
+          description: Starts the Mini PC agent for this distributed session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentStartResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/close:
+    post:
+      operationId: closeDistributedSession
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Session closed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/agent/start:
+    post:
+      operationId: startAgent
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentStartRequest'
+      responses:
+        '200':
+          description: Agent task started.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentStartResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/agent/stop:
+    post:
+      operationId: stopAgent
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Agent execution stopped.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/agent/confirm:
+    post:
+      operationId: confirmAgentApproval
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalConfirmRequest'
+      responses:
+        '200':
+          description: Approval result accepted.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/timeline:
+    get:
+      operationId: listTimeline
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Session timeline events.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TimelineEvent'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/uart:
+    get:
+      operationId: getUartLog
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: UART console lines collected for the session.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [lines]
+                properties:
+                  lines:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UartLine'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/node-tasks:
+    get:
+      operationId: listNodeTasks
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Node tasks created for the session.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/NodeTask'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/actions/{action}:
+    post:
+      operationId: runSessionAction
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: action
+          in: path
+          required: true
+          schema:
+            enum: [build, flash, run, reset, step]
+      responses:
+        '200':
+          description: Toolbar or debug action queued for the distributed session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionActionResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/breakpoints:
+    get:
+      operationId: listBreakpoints
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Breakpoints for this distributed session.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [breakpoints]
+                properties:
+                  breakpoints:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Breakpoint'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: setBreakpoint
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Breakpoint'
+      responses:
+        '200':
+          description: Created breakpoint.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Breakpoint'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/breakpoints/{breakpoint_id}:
+    delete:
+      operationId: clearBreakpoint
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: breakpoint_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Breakpoint removed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/debug/control:
+    post:
+      operationId: runDebugControl
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: command
+          in: query
+          required: true
+          schema:
+            enum: [registers, read-memory, backtrace, hardfault, fault-inject, recover]
+      responses:
+        '200':
+          description: Debug tool command queued through Mini PC.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DebugControlResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/registers:
+    get:
+      operationId: getRegisters
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: edge_node_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Latest register snapshot for an edge node.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistersData'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/backtrace:
+    get:
+      operationId: getBacktrace
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: edge_node_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Latest backtrace for an edge node.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BacktraceData'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/ai/chat:
+    post:
+      operationId: aiChat
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: message
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: context
+          in: query
+          required: true
+          schema:
+            enum: [development, debug]
+        - name: edge_node_id
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Mini PC AI chat response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiChatResponse'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/ai/apply-patch:
+    post:
+      operationId: applyPatch
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: patch_id
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [patches]
+              properties:
+                patches:
+                  type: array
+                  items:
+                    type: object
+      responses:
+        '200':
+          description: Patch application result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplyPatchResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/node-tasks/{task_id}:
+    get:
+      operationId: getNodeTask
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Node task detail.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeTask'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/evidence:
+    get:
+      operationId: listEvidence
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Evidence reports for the session.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EvidenceReport'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/root-cause:
+    get:
+      operationId: getRootCause
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Cross-node root cause generated by Mini PC.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RootCauseAnalysis'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/fix-plan:
+    get:
+      operationId: getFixPlan
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Minimal fix plan generated by Mini PC.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FixPlan'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/diff:
+    get:
+      operationId: getDiff
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Minimal fix diff.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [diff]
+                properties:
+                  diff:
+                    type: string
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/verification:
+    get:
+      operationId: getVerification
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Final verification result after fix execution.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/approvals:
+    get:
+      operationId: listApprovals
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Approval decisions recorded for the session.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Approval'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/audit:
+    get:
+      operationId: listAuditLogs
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Audit records for user approvals and high-risk operations.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditLog'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/edge-messages:
+    get:
+      operationId: listEdgeMessageEnvelopes
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Directional Mini PC to RV1126B message envelopes for session audit.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EdgeMessageEnvelope'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/model-invocations:
+    get:
+      operationId: listModelInvocations
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: DS V4 Pro model invocation audit records for the session.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ModelInvocation'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/files:
+    get:
+      operationId: listWorkspaceFiles
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: path
+          in: query
+          required: false
+          schema:
+            type: string
+            default: /
+      responses:
+        '200':
+          description: Workspace source files visible to the session.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FileNode'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/files/tree:
+    get:
+      operationId: getWorkspaceFileTree
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: path
+          in: query
+          required: false
+          schema:
+            type: string
+            default: /
+      responses:
+        '200':
+          description: Hierarchical workspace file tree built from session files and agent file change events.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FileNode'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/distributed-sessions/{session_id}/files/content:
+    get:
+      operationId: getWorkspaceFileContent
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: path
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Workspace file content.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileContent'
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: putWorkspaceFileContent
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FileContent'
+      responses:
+        '200':
+          description: Workspace file update result.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, path]
+                properties:
+                  ok:
+                    type: boolean
+                  path:
+                    type: string
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    SessionId:
+      name: session_id
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    Error:
+      description: Stable error response.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    LoginResponse:
+      type: object
+      required: [access_token, token_type, expires_in, user]
+      properties:
+        access_token:
+          type: string
+        token_type:
+          const: bearer
+        expires_in:
+          type: integer
+        user:
+          type: object
+          required: [id, role, display_name]
+          properties:
+            id:
+              type: string
+            role:
+              enum: [admin, engineer, viewer]
+            display_name:
+              type: string
+    CurrentUserResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          type: object
+          required: [id, role, display_name]
+          properties:
+            id:
+              type: string
+            role:
+              enum: [admin, engineer, viewer]
+            display_name:
+              type: string
+    EdgeNode:
+      type: object
+      required: [id, name, role, status, capabilities, target]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+        status:
+          enum: [online, offline]
+        hostname:
+          type: string
+        ip:
+          type: string
+        agent_version:
+          type: string
+        os_version:
+          type: string
+        last_seen_at:
+          type: string
+          format: date-time
+        capabilities:
+          type: array
+          items:
+            type: string
+        target:
+          $ref: '#/components/schemas/TargetDevice'
+    TargetDevice:
+      type: object
+      required: [device_id, mcu, probe, interface]
+      properties:
+        device_id:
+          type: string
+        mcu:
+          type: string
+        probe:
+          type: string
+        interface:
+          type: string
+        gdb_port:
+          type: integer
+        target_voltage:
+          type: string
+    CreateDistributedSessionRequest:
+      type: object
+      required: [mode, edge_node_ids, primary_edge_node_id, initial_problem]
+      properties:
+        mode:
+          enum: [edit, plan, auto, goal]
+        edge_node_ids:
+          type: array
+          items:
+            type: string
+        primary_edge_node_id:
+          type: string
+        project_id:
+          type: string
+        initial_problem:
+          type: string
+    DistributedSession:
+      type: object
+      required: [session_id, status, mode, edge_node_ids, created_at]
+      properties:
+        session_id:
+          type: string
+        status:
+          type: string
+        mode:
+          type: string
+        edge_node_ids:
+          type: array
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+    AgentStartRequest:
+      type: object
+      required: [goal, mode]
+      properties:
+        goal:
+          type: string
+        mode:
+          enum: [edit, plan, auto, goal]
+    AgentStartResponse:
+      type: object
+      required: [task_id, status]
+      properties:
+        task_id:
+          type: string
+        status:
+          type: string
+    SessionActionResponse:
+      type: object
+      required: [task_id, status]
+      properties:
+        task_id:
+          type: string
+        status:
+          enum: [queued, running, succeeded, failed]
+    Breakpoint:
+      type: object
+      required: [file, line]
+      properties:
+        id:
+          type: integer
+        file:
+          type: string
+        line:
+          type: integer
+        address:
+          type: string
+          nullable: true
+    DebugControlResponse:
+      type: object
+      required: [task_id, status]
+      properties:
+        task_id:
+          type: string
+        status:
+          enum: [queued, running, succeeded, failed]
+    RegistersData:
+      type: object
+      required: [session_id, edge_node_id, task_id, ok, registers]
+      properties:
+        session_id:
+          type: string
+        edge_node_id:
+          type: string
+        task_id:
+          type: string
+        ok:
+          type: boolean
+        registers:
+          type: object
+          additionalProperties:
+            type: string
+    BacktraceData:
+      type: object
+      required: [session_id, edge_node_id, task_id, ok, frames]
+      properties:
+        session_id:
+          type: string
+        edge_node_id:
+          type: string
+        task_id:
+          type: string
+        ok:
+          type: boolean
+        frames:
+          type: array
+          items:
+            type: object
+    AiChatResponse:
+      type: object
+      required: [ok, session_id, context]
+      properties:
+        ok:
+          type: boolean
+        session_id:
+          type: string
+        context:
+          enum: [development, debug]
+        response:
+          type: string
+        plan:
+          type: object
+          nullable: true
+        patches:
+          type: array
+          nullable: true
+          items:
+            type: object
+        action:
+          type: object
+    ApplyPatchResult:
+      type: object
+      required: [ok, status, applied_files, total]
+      properties:
+        ok:
+          type: boolean
+        status:
+          type: string
+        applied_files:
+          type: integer
+        total:
+          type: integer
+        details:
+          type: array
+          items:
+            type: object
+    ApprovalConfirmRequest:
+      type: object
+      required: [approval_id, approved]
+      properties:
+        approval_id:
+          type: string
+        approved:
+          type: boolean
+        comment:
+          type: string
+    Approval:
+      type: object
+      required: [session_id, approval_id, approved, occurred_at]
+      properties:
+        session_id:
+          type: string
+        approval_id:
+          type: string
+        approved:
+          type: boolean
+        comment:
+          type: string
+        occurred_at:
+          type: string
+          format: date-time
+    AuditLog:
+      type: object
+      required: [session_id, audit_id, action, actor, payload, occurred_at]
+      properties:
+        session_id:
+          type: string
+        audit_id:
+          type: string
+        action:
+          type: string
+        actor:
+          type: string
+        payload:
+          type: object
+        occurred_at:
+          type: string
+          format: date-time
+    EdgeMessageEnvelope:
+      type: object
+      required: [message_id, correlation_id, created_unix_ms, direction, message_type, body]
+      properties:
+        message_id:
+          type: string
+        correlation_id:
+          type: string
+        session_id:
+          type: string
+        edge_node_id:
+          type: string
+        created_unix_ms:
+          type: integer
+        direction:
+          enum: [center_to_edge, edge_to_center]
+        message_type:
+          enum:
+            - node_task
+            - tool_command
+            - fix_plan
+            - verification_task
+            - approval_result
+            - cancel_task
+            - ping
+            - health_report
+            - task_status
+            - tool_result
+            - evidence_report
+            - fix_result
+            - verification_result
+            - audit_event
+            - pong
+        body:
+          type: object
+    ModelInvocation:
+      type: object
+      required: [session_id, request_id, task, model, input_evidence_refs, output_summary, started_at, completed_at]
+      properties:
+        session_id:
+          type: string
+        request_id:
+          type: string
+        task:
+          enum: [diagnosis_plan, root_cause, fix_plan]
+        model:
+          const: ds-v4-pro
+        input_evidence_refs:
+          type: array
+          items:
+            type: string
+        output_summary:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+    OkResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+    TimelineEvent:
+      type: object
+      required: [event_id, message_id, correlation_id, session_id, type, severity, message, payload, occurred_at]
+      properties:
+        event_id:
+          type: string
+        message_id:
+          type: string
+        correlation_id:
+          type: string
+        session_id:
+          type: string
+        edge_node_id:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum:
+            - user_message_received
+            - distributed_session_created
+            - plan_created
+            - node_task_dispatched
+            - node_task_running
+            - tool_call_started
+            - tool_call_completed
+            - task_status_updated
+            - evidence_report_received
+            - root_cause_analyzing
+            - root_cause_created
+            - fix_plan_created
+            - approval_required
+            - approval_requested
+            - approval_resolved
+            - fix_task_dispatched
+            - fix_task_running
+            - fix_result_received
+            - fix_applied
+            - verification_task_dispatched
+            - verification_result_received
+            - distributed_session_completed
+            - distributed_session_failed
+            - distributed_session_closed
+            - edge_node_online
+            - edge_node_offline
+            - uart_line
+            - can_frame
+            - audit_event
+            - audit_log_created
+            - agent_file_changed
+            - session_closed
+            - error
+        severity:
+          enum: [debug, info, warning, error]
+        message:
+          type: string
+        payload:
+          type: object
+        occurred_at:
+          type: string
+          format: date-time
+    NodeTask:
+      type: object
+      required: [task_id, session_id, edge_node_id, status]
+      properties:
+        task_id:
+          type: string
+        session_id:
+          type: string
+        edge_node_id:
+          type: string
+        status:
+          type: string
+    UartLine:
+      type: object
+      required: [timestamp, text]
+      properties:
+        timestamp:
+          type: string
+        text:
+          type: string
+    EvidenceReport:
+      type: object
+      required: [report_id, task_id, session_id, edge_node_id, target_device_id, summary, items]
+      properties:
+        report_id:
+          type: string
+        task_id:
+          type: string
+        session_id:
+          type: string
+        edge_node_id:
+          type: string
+        target_device_id:
+          type: string
+        summary:
+          type: string
+        items:
+          type: array
+          items:
+            type: object
+    RootCauseAnalysis:
+      type: object
+      required: [root_cause_id, session_id, summary, fault_location, evidence_refs, confidence]
+      properties:
+        root_cause_id:
+          type: string
+        session_id:
+          type: string
+        summary:
+          type: string
+        fault_location:
+          type: object
+        evidence_refs:
+          type: array
+          items:
+            type: string
+        confidence:
+          type: number
+    FixPlan:
+      type: object
+      required: [fix_plan_id, session_id, target_edge_node_id, target_device_id, summary, patches, verification_steps, requires_approval]
+      properties:
+        fix_plan_id:
+          type: string
+        session_id:
+          type: string
+        target_edge_node_id:
+          type: string
+        target_device_id:
+          type: string
+        summary:
+          type: string
+        patches:
+          type: array
+          items:
+            type: object
+        verification_steps:
+          type: array
+          items:
+            type: string
+        requires_approval:
+          type: boolean
+    VerificationResult:
+      type: object
+      required: [verification_task_id, session_id, success, summary, node_results, items]
+      properties:
+        verification_task_id:
+          type: string
+        session_id:
+          type: string
+        success:
+          type: boolean
+        summary:
+          type: string
+        node_results:
+          type: object
+        items:
+          type: array
+          items:
+            type: object
+    FileNode:
+      type: object
+      required: [name, path, type]
+      properties:
+        name:
+          type: string
+        path:
+          type: string
+        type:
+          enum: [file, dir]
+        content:
+          type: string
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/FileNode'
+    FileContent:
+      type: object
+      required: [path, content]
+      properties:
+        path:
+          type: string
+        content:
+          type: string
+    ErrorResponse:
+      type: object
+      required: [code, message, request_id]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string

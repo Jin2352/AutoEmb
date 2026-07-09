@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autoemb.local/contracts/schemas/events/timeline-event.schema.json",
+  "title": "AutoEmb Timeline Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "message_id",
+    "correlation_id",
+    "session_id",
+    "event",
+    "severity",
+    "message",
+    "payload",
+    "occurred_at"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "edge_node_id": {
+      "type": ["string", "null"]
+    },
+    "event": {
+      "type": "string",
+      "enum": [
+        "user_message_received",
+        "distributed_session_created",
+        "plan_created",
+        "node_task_dispatched",
+        "node_task_running",
+        "tool_call_started",
+        "tool_call_completed",
+        "task_status_updated",
+        "evidence_report_received",
+        "root_cause_analyzing",
+        "root_cause_created",
+        "fix_plan_created",
+        "approval_required",
+        "approval_requested",
+        "approval_resolved",
+        "fix_task_dispatched",
+        "fix_task_running",
+        "fix_result_received",
+        "fix_applied",
+        "verification_task_dispatched",
+        "verification_result_received",
+        "distributed_session_completed",
+        "distributed_session_failed",
+        "distributed_session_closed",
+        "edge_node_online",
+        "edge_node_offline",
+        "uart_line",
+        "can_frame",
+        "audit_event",
+        "audit_log_created",
+        "agent_file_changed",
+        "session_closed",
+        "error"
+      ]
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "user_message_received",
+        "distributed_session_created",
+        "plan_created",
+        "node_task_dispatched",
+        "node_task_running",
+        "tool_call_started",
+        "tool_call_completed",
+        "task_status_updated",
+        "evidence_report_received",
+        "root_cause_analyzing",
+        "root_cause_created",
+        "fix_plan_created",
+        "approval_required",
+        "approval_requested",
+        "approval_resolved",
+        "fix_task_dispatched",
+        "fix_task_running",
+        "fix_result_received",
+        "fix_applied",
+        "verification_task_dispatched",
+        "verification_result_received",
+        "distributed_session_completed",
+        "distributed_session_failed",
+        "distributed_session_closed",
+        "edge_node_online",
+        "edge_node_offline",
+        "uart_line",
+        "can_frame",
+        "audit_event",
+        "audit_log_created",
+        "agent_file_changed",
+        "session_closed",
+        "error"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["debug", "info", "warning", "error"]
+    },
+    "message": {
+      "type": "string"
+    },
+    "payload": {
+      "type": "object"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

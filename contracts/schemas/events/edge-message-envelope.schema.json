@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autoemb.local/contracts/schemas/events/edge-message-envelope.schema.json",
+  "title": "AutoEmb Edge Message Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "message_id",
+    "correlation_id",
+    "created_unix_ms",
+    "direction",
+    "message_type",
+    "body"
+  ],
+  "properties": {
+    "message_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "edge_node_id": {
+      "type": "string"
+    },
+    "created_unix_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "direction": {
+      "type": "string",
+      "enum": ["center_to_edge", "edge_to_center"]
+    },
+    "message_type": {
+      "type": "string",
+      "enum": [
+        "node_task",
+        "tool_command",
+        "fix_plan",
+        "verification_task",
+        "approval_result",
+        "cancel_task",
+        "ping",
+        "health_report",
+        "task_status",
+        "tool_result",
+        "evidence_report",
+        "fix_result",
+        "verification_result",
+        "audit_event",
+        "pong"
+      ]
+    },
+    "body": {
+      "type": "object"
+    }
+  }
+}
